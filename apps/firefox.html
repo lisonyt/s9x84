@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firefox - Larp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0e27;
+            color: #c7d2fe;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ff7139;
+        }
+
+        .logo i {
+            font-size: 24px;
+        }
+
+        .url-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .url-bar input {
+            flex: 1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            background: rgba(15, 23, 42, 0.5);
+            color: #c7d2fe;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .url-bar input:focus {
+            border-color: #6366f1;
+        }
+
+        .url-bar button {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background: #6366f1;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .url-bar button:hover {
+            background: #818cf8;
+        }
+
+        .browser-container {
+            flex: 1;
+            position: relative;
+            background: #1a1a2e;
+        }
+
+        #firefoxFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .loading-overlay.hidden {
+            display: none;
+        }
+
+        .loading-overlay i {
+            font-size: 48px;
+            color: #ff7139;
+            margin-bottom: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay p {
+            font-size: 16px;
+            color: #c7d2fe;
+        }
+
+        .error-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .error-overlay.active {
+            display: flex;
+        }
+
+        .error-overlay i {
+            font-size: 64px;
+            color: #ef4444;
+            margin-bottom: 20px;
+        }
+
+        .error-overlay h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #ef4444;
+        }
+
+        .error-overlay p {
+            font-size: 14px;
+            color: #c7d2fe;
+            max-width: 500px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .error-overlay button {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            background: #6366f1;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .error-overlay button:hover {
+            background: #818cf8;
+        }
+
+        .info-bar {
+            padding: 8px 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid rgba(99, 102, 241, 0.3);
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-bar a {
+            color: #6366f1;
+            text-decoration: none;
+        }
+
+        .info-bar a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <i class="fab fa-firefox-browser"></i>
+            <span>Firefox WASM</span>
+        </div>
+        <div class="url-bar">
+            <input type="text" id="urlInput" placeholder="Enter URL..." value="https://example.com">
+            <button onclick="navigate()">
+                <i class="fas fa-arrow-right"></i> Go
+            </button>
+        </div>
+    </div>
+
+    <div class="browser-container">
+        <div class="loading-overlay" id="loadingOverlay">
+            <i class="fas fa-spinner"></i>
+            <p>Loading Firefox WebAssembly...</p>
+        </div>
+
+        <div class="error-overlay" id="errorOverlay">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h2>Firefox WASM Not Available</h2>
+            <p>
+                Firefox WebAssembly requires the WASM files to be built and hosted. 
+                This is a complex build process that requires Linux and specific dependencies.
+                <br><br>
+                See the <a href="https://github.com/HeyPuter/firefox-wasm" target="_blank">Firefox WASM GitHub</a> 
+                for build instructions.
+            </p>
+            <button onclick="dismissError()">Dismiss</button>
+        </div>
+
+        <iframe id="firefoxFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+    </div>
+
+    <div class="info-bar">
+        <span>Powered by <a href="https://github.com/HeyPuter/firefox-wasm" target="_blank">HeyPuter/firefox-wasm</a></span>
+        <span>•</span>
+        <span>Uses WISP protocol for networking</span>
+    </div>
+
+    <script>
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const errorOverlay = document.getElementById('errorOverlay');
+        const firefoxFrame = document.getElementById('firefoxFrame');
+        const urlInput = document.getElementById('urlInput');
+
+        // Check if Firefox WASM files are available
+        async function checkFirefoxWasm() {
+            try {
+                // Try to load the Firefox WASM index file
+                const response = await fetch('/firefox-wasm/index.html');
+                if (response.ok) {
+                    loadingOverlay.classList.add('hidden');
+                    firefoxFrame.src = '/firefox-wasm/index.html';
+                    console.log('[Firefox WASM] Loaded successfully');
+                } else {
+                    throw new Error('Firefox WASM files not found');
+                }
+            } catch (error) {
+                console.log('[Firefox WASM] Not available:', error.message);
+                loadingOverlay.classList.add('hidden');
+                errorOverlay.classList.add('active');
+            }
+        }
+
+        function navigate() {
+            const url = urlInput.value.trim();
+            if (url) {
+                // Check if Firefox WASM is loaded
+                if (firefoxFrame.src && firefoxFrame.src.includes('firefox-wasm')) {
+                    // Try to send a message to the iframe to navigate
+                    try {
+                        firefoxFrame.contentWindow.postMessage({ type: 'navigate', url: url }, '*');
+                    } catch (e) {
+                        console.error('[Firefox WASM] Failed to send navigation message:', e);
+                        errorOverlay.classList.add('active');
+                    }
+                } else {
+                    errorOverlay.classList.add('active');
+                }
+            }
+        }
+
+        function dismissError() {
+            errorOverlay.classList.remove('active');
+        }
+
+        // Allow Enter key to navigate
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                navigate();
+            }
+        });
+
+        // Initialize
+        checkFirefoxWasm();
+    </script>
+</body>
+</html>
